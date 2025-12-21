@@ -95,23 +95,36 @@ print(f"\n✅ Found {len(articles)} unique news articles")
 print(f"📊 From {len(set(a['topic'] for a in articles))} different feeds\n")
 
 import json
+import os
+from tqdm import tqdm
+# Load the saved articles
+json_file_path = './bbc_news_articles.json'
+if not os.path.exists(json_file_path):
+    with open(json_file_path, 'w') as f:
+        json.dump([], f)  # start with an empty list
 
 # Load the saved articles
-with open('bbc_news_articles.json', 'r') as f:
+with open(json_file_path, 'r') as f:
     full_articles = json.load(f)
 
 print(f"Loaded {len(full_articles)} articles")
 
 
 used_urls = [article['url'] for article in full_articles]
-for i in range(len(articles)):
-  url = articles[i]['url']
-  if url not in used_urls:
-    response = requests.get(url, timeout=10)
-    response.raise_for_status()
-    text = trafilatura.extract(response.text, include_comments=False)
-    articles[i]['text'] = " ".join(text.replace("\n", " ").strip().split())
-    full_articles.append(articles[i])
+for i in tqdm(range(len(articles)), desc="Downloading & extracting articles"):
+    url = articles[i]['url']
+    if url not in used_urls:
+        try:
+            response = requests.get(url, timeout=10)
+            response.raise_for_status()
+            text = trafilatura.extract(response.text, include_comments=False)
+            if text:
+                articles[i]['text'] = " ".join(text.replace("\n", " ").strip().split())
+            else:
+                articles[i]['text'] = ""
+            full_articles.append(articles[i])
+        except Exception as e:
+            print(f"Failed to fetch {url}: {e}")
 
 with open('bbc_news_articles.json', 'w') as f:
     json.dump(full_articles, f, indent=2)
