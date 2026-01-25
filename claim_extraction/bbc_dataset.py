@@ -1,15 +1,11 @@
-additional_sources = '''
-    "https://feeds.npr.org/1004/rss.xml",  # world
-    "https://feeds.npr.org/1014/rss.xml",  # politics
-    "https://feeds.npr.org/1019/rss.xml",  # tech
-'''
-
 import requests
 import trafilatura
 import feedparser
 from datetime import datetime
 from urllib.parse import urlparse
 import time
+import json
+
 
 # Comprehensive BBC News RSS feeds for broader coverage
 RSS_FEEDS = {
@@ -94,14 +90,11 @@ for article in sorted(all_articles, key=lambda x: x['pubdate'], reverse=True):
 print(f"\n✅ Found {len(articles)} unique news articles")
 print(f"📊 From {len(set(a['topic'] for a in articles))} different feeds\n")
 
-import json
-
 # Load the saved articles
 with open('bbc_news_articles.json', 'r') as f:
     full_articles = json.load(f)
 
 print(f"Loaded {len(full_articles)} articles")
-
 
 used_urls = [article['url'] for article in full_articles]
 for i in range(len(articles)):
